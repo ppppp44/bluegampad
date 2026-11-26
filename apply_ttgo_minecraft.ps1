@@ -147,7 +147,7 @@ $buttonsText = Get-Content -Raw $buttonsPath
 $buttonsMask = '#define GPIO_BITMASK_BUTTONS  (1ULL<<GPIO_BTN_CIRCLE) | (1ULL<<GPIO_BTN_TRIANGLE) | (1ULL<<GPIO_BTN_L1) | (1ULL<<GPIO_BTN_R1) | (1ULL<<GPIO_BTN_L2) | (1ULL<<GPIO_BTN_R2) | (1ULL<<GPIO_BTN_L3)'
 $buttonsText = [regex]::Replace($buttonsText, '(?m)^#define GPIO_BITMASK_BUTTONS.*$', $buttonsMask)
 $triggersMask = $buttonsMask -replace '^#define GPIO_BITMASK_BUTTONS', '#define GPIO_BITMASK_TRIGGERS'
-$buttonsText = [regex]::Replace($buttonsText, '(?m)^#define GPIO_BITMASK_TRIGGERS.*
+$buttonsText = [regex]::Replace($buttonsText, '(?m)^#define GPIO_BITMASK_TRIGGERS.*', $triggersMask)
 Set-Content -Path $buttonsPath -Value $buttonsText -Encoding ASCII
 
 # The custom joystick uses only ADC1 channels 4 and 5. Do not configure

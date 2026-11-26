@@ -72,7 +72,7 @@ jobs:
           cmake = Path("project/components/esp-nimble-component/CMakeLists.txt")
           cmake_text = cmake.read_text(encoding="utf-8")
           marker_cmake = "set(COMPONENT_PRIV_REQUIRES bt nvs_flash)"
-          include_cmake = marker_cmake + '\\nlist(APPEND COMPONENT_ADD_INCLUDEDIRS \\"$ENV{IDF_PATH}/components/bt/include/esp32/include\\")'
+          include_cmake = marker_cmake + "\nlist(APPEND COMPONENT_ADD_INCLUDEDIRS \"$ENV{IDF_PATH}/components/bt/include/esp32/include\")"
           if marker_cmake not in cmake_text:
               raise SystemExit(f"Could not find bt dependency marker in {cmake}")
           if "components/bt/include/esp32/include" not in cmake_text:
@@ -97,9 +97,9 @@ jobs:
 
           defaults = Path("project/sdkconfig.defaults")
           defaults.write_text(
-              'CONFIG_IDF_TARGET="esp32"\\n'
-              'CONFIG_BT_ENABLED=y\\n'
-              'CONFIG_NIMBLE_CPP_ATT_VALUE_INIT_LENGTH=20\\n',
+              'CONFIG_IDF_TARGET="esp32"\n'
+              'CONFIG_BT_ENABLED=y\n'
+              'CONFIG_NIMBLE_CPP_ATT_VALUE_INIT_LENGTH=20\n',
               encoding="utf-8",
           )
           PY

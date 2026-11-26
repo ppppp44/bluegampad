@@ -65,6 +65,20 @@ jobs:
               text = text.replace(marker, additions, 1)
           header.write_text(text, encoding="utf-8")
 
+          # This fork vendors the ESP-IDF 4.x NimBLE HCI transport, which
+          # includes esp_bt.h. On the ESP32 target IDF 4.4 stores that public
+          # header in components/bt/include/esp32/include. Explicitly expose
+          # that directory to this legacy component's compilation.
+          cmake = Path("project/components/esp-nimble-component/CMakeLists.txt")
+          cmake_text = cmake.read_text(encoding="utf-8")
+          marker_cmake = "set(COMPONENT_PRIV_REQUIRES bt nvs_flash)"
+          include_cmake = marker_cmake + '\\nlist(APPEND COMPONENT_ADD_INCLUDEDIRS \\"$ENV{IDF_PATH}/components/bt/include/esp32/include\\")'
+          if marker_cmake not in cmake_text:
+              raise SystemExit(f"Could not find bt dependency marker in {cmake}")
+          if "components/bt/include/esp32/include" not in cmake_text:
+              cmake_text = cmake_text.replace(marker_cmake, include_cmake, 1)
+              cmake.write_text(cmake_text, encoding="utf-8")
+
           # The bundled NimBLE GAP source formats int32_t as unsigned long,
           # which is a -Werror=format failure with ESP-IDF's Xtensa toolchain.
           gap = Path("project/components/esp-nimble-component/nimble/nimble/host/src/ble_gap.c")

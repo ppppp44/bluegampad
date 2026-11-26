@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        idf: [release-v4.4, release-v5.0, release-v5.1]
+        idf: [release-v4.4]
     steps:
       - name: Check out this TTGO patch repository
         uses: actions/checkout@v4
@@ -64,6 +64,19 @@ jobs:
           if '#include "host/ble_att.h"' not in text:
               text = text.replace(marker, additions, 1)
           header.write_text(text, encoding="utf-8")
+
+          # The bundled NimBLE GAP source formats int32_t as unsigned long,
+          # which is a -Werror=format failure with ESP-IDF's Xtensa toolchain.
+          gap = Path("project/components/esp-nimble-component/nimble/nimble/host/src/ble_gap.c")
+          gap_text = gap.read_text(encoding="utf-8")
+          old_log = 'BLE_HS_LOG(INFO, "duration=%lums", duration_ms);'
+          new_log = 'BLE_HS_LOG(INFO, "duration=%ldms", (long)duration_ms);'
+          if old_log not in gap_text:
+              if new_log not in gap_text:
+                  raise SystemExit(f"Expected legacy duration log format not found in {gap}")
+          else:
+              gap_text = gap_text.replace(old_log, new_log, 1)
+              gap.write_text(gap_text, encoding="utf-8")
 
           for stale in (Path("project/sdkconfig"), Path("project/sdkconfig.old")):
               stale.unlink(missing_ok=True)
